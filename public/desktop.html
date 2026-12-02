@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="开源桌面多账号工作台：独立登录会话、内嵌网页标签、节点画布和本地素材。">
+  <title>豆包管理器 · 开源重构版</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/desktop.css">
+  <link rel="stylesheet" href="/desktop-library.css">
+  <script type="module" src="/desktop.js"></script>
+</head>
+<body>
+  <header class="desktop-topbar">
+    <div class="desktop-brand"><span class="desktop-mark" aria-hidden="true">豆</span><div><strong>豆包管理器</strong><span>多账号工作台</span></div><span class="reconstruction-label">开源重构</span></div>
+    <nav class="desktop-actions" aria-label="桌面工具">
+      <button data-action="reload" title="刷新当前账号网页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M6 9a7 7 0 0 1 12-3l2 5M18 15a7 7 0 0 1-12 3l-2-5"/></svg><span>刷新</span></button>
+      <button data-action="downloads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 20h16"/></svg><span>下载目录</span></button>
+      <button data-action="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6l2 2h8v12H4z"/></svg><span>素材库</span></button>
+      <button class="accent-outline" data-tool="boards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-3-6-9-6-9 0s6 6 9 0 9-6 9 0-6 6-9 0"/></svg><span>无限画布</span></button>
+    </nav>
+    <div class="automation-notice" role="note">使用自动化运行时严禁手动操作，关闭窗口</div><div class="desktop-local"><span>开源重构版</span><button data-action="about">说明</button></div><div class="window-controls"><button data-window="minimize" aria-label="最小化">—</button><button data-window="maximize" aria-label="最大化或还原">□</button><button data-window="close" aria-label="关闭主窗口">×</button></div>
+  </header>
+  <div class="desktop-layout">
+    <aside class="account-sidebar" aria-label="账号管理">
+      <div class="sidebar-heading"><div><span class="reference-eyebrow">ACCOUNT SPACE</span><h1>账号管理</h1></div><div><button class="subtle" data-action="import-accounts">导入</button><button class="add-button" data-action="add-account" aria-label="添加账号">＋</button></div></div>
+      <div class="account-filters"><label class="sidebar-search"><span class="visually-hidden">搜索账号或备注</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="account-search" type="search" placeholder="搜索账号或备注"></label><label><span class="visually-hidden">按分组筛选</span><select id="group-filter"><option value="all">全部分组</option></select></label></div>
+      <div id="platform-filters" class="platform-filters" aria-label="平台筛选"></div>
+      <div class="proxy-tools"><button data-action="proxy-pool">IP 池</button><button data-action="batch-proxy">批量设置代理</button></div>
+      <div id="accounts" class="accounts" role="list" aria-label="账号列表"><p class="sidebar-empty">正在读取账号…</p></div>
+      <footer class="account-footer"><span id="account-count">0 个账号</span><div><button class="danger" data-action="batch-delete">批量删除</button><button data-action="import-accounts">导入</button><button data-action="backup" title="导出包含登录状态的完整账号备份">完整备份</button></div></footer>
+    </aside>
+    <main class="browser-workspace" aria-label="账号浏览器">
+      <div id="account-tabs" class="account-tabs" role="tablist" aria-label="已打开账号"><span class="tab-placeholder">尚未打开账号</span></div>
+      <div class="browser-navigation"><button data-action="back" aria-label="网页后退" disabled>←</button><button data-action="forward" aria-label="网页前进" disabled>→</button><span id="page-address" class="page-address">请选择左侧账号开始工作</span><button data-action="reload" aria-label="刷新当前网页" disabled>↻</button></div>
+      <section id="browser-slot" class="browser-slot" aria-label="内嵌账号网页区域">
+        <div id="browser-welcome" class="browser-welcome"><span class="welcome-orbit" aria-hidden="true"><span class="welcome-mark">豆</span></span><span class="reference-eyebrow">ONE DESK · MANY ACCOUNTS</span><h2>把每个创作账号<br>放在同一个工作台</h2><p>不同账号的 Cookie 与登录状态相互隔离。选择已有账号，或添加你的第一个账号。</p><button class="primary" data-action="add-account">添加账号 <span aria-hidden="true">→</span></button><div class="welcome-tools"><span>独立会话</span><i aria-hidden="true"></i><span>快捷切换</span></div></div>
+        <div id="browser-error" class="browser-error" hidden><h2>页面加载失败</h2><p id="browser-error-message"></p><button data-action="reload">重新加载</button></div>
+      </section>
+      <footer class="browser-status"><span id="browser-state">正在连接桌面服务</span><span class="status-spacer"></span><span id="active-account-hint">未选择账号</span></footer>
+    </main>
+  </div>
+  <dialog id="desktop-dialog" aria-labelledby="desktop-dialog-title"></dialog>
+  <input id="desktop-import" type="file" accept=".json,.csv,application/json,text/csv" hidden>
+  <div id="desktop-notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

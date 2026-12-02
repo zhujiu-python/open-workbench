@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="本机创作画布：组织文本与多媒体节点、连接引用并保存创作布局。">
+  <title>无限画布 / 开源工作台</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/board.css"><script type="module" src="/board.js"></script>
+</head>
+<body data-grid="lines">
+  <!-- Native checkbox state keeps these two controls usable without new JS. -->
+  <input id="sidebar-collapse" class="state-toggle" type="checkbox" aria-label="收起或展开左侧面板">
+  <input id="minimap-toggle" class="state-toggle" type="checkbox" aria-label="显示或隐藏小地图">
+  <svg class="icon-definitions" aria-hidden="true" focusable="false"><defs>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m6 3 12 10-6 1-3 6Z"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M18 9l3 3-3 3M9 18l3 3 3-3M6 9l-3 3 3 3"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M8 20h8"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 10 4-3v10l-4-3"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M5 9v6M9 6v12M13 3v18M17 7v10M21 10v4"/></symbol>
+    <symbol id="i-config" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h8"/></symbol>
+    <symbol id="i-account" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v6h16v-6"/></symbol>
+    <symbol id="i-appearance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12M8 5l-5 5 5 5"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 10H10a6 6 0 0 0 0 12M16 5l5 5-5 5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 3h6M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol><symbol id="i-clear" viewBox="0 0 24 24"><path d="m4 15 10-11 7 7-10 10H7ZM9 10l7 7M11 21h10"/></symbol><symbol id="i-shortcuts" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M7 15h10"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 8V3H3v13h5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5h7l3 3h8v12H3Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></symbol>
+    <symbol id="i-horizontal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M9 4v16M15 4v16"/></symbol>
+    <symbol id="i-vertical" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13M7 11l5 5 5-5M4 17v4h16v-4"/></symbol>
+  </defs></svg>
+  <aside class="board-sidebar" aria-label="画布元素与资产，可拖动右下角调整面板宽度">
+    <nav class="sidebar-tabs" aria-label="侧栏内容"><button data-action="tab-elements" class="active" aria-pressed="true">画布</button><button data-action="tab-assets" aria-pressed="false">资产</button></nav>
+    <div class="sidebar-heading"><span id="sidebar-count"></span><button data-action="select-all" class="sidebar-select">选择</button><select id="type-filter" aria-label="筛选节点类型"><option value="">全部</option><option value="text">文本</option><option value="image">图片</option><option value="video">视频</option><option value="audio">音频</option><option value="config">生成配置</option><option value="account">账号</option><option value="group">组</option></select><button data-action="upload" class="icon-button" aria-label="添加本地资产" title="添加本地资产"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+    <div class="sidebar-search"><label><span class="sr-only">搜索节点或素材</span><input id="search" type="search" placeholder="搜索节点或素材"></label></div>
+    <div id="asset-navigation" hidden><button data-action="upload">添加</button><button data-action="new-folder" aria-label="新建文件夹">新建文件夹</button><div id="asset-folders"></div></div>
+    <div id="sidebar-list" class="sidebar-list"></div>
+  </aside>
+  <main class="board-main">
+    <header class="board-topbar">
+      <label class="icon-button sidebar-toggle" for="sidebar-collapse" title="收起或展开面板"><svg aria-hidden="true"><use href="#i-panel"/></svg></label>
+      <button id="menu-button" data-action="menu" class="icon-button" aria-label="打开画布菜单" aria-expanded="false" title="画布菜单"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <input id="board-title" aria-label="画布名称" maxlength="120" placeholder="画布名称" readonly><span class="topbar-spacer"></span>
+      <button data-action="settings" class="icon-button" aria-label="配置" title="配置"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+    </header>
+    <div class="board-menu" id="board-menu" hidden>
+      <button data-action="library">主页</button><button data-action="library">我的画布</button><hr>
+      <button data-action="new-board">新建画布</button><button data-action="delete-board" class="danger">删除当前画布</button><hr>
+      <button data-action="upload">导入资产</button><button data-action="export-board">导出当前画布</button><hr>
+      <button data-action="undo">撤销</button><button data-action="redo">重做</button>
+      <details><summary>切换画布</summary><div id="canvas-list" aria-label="切换画布"></div><button data-action="import-board">导入画布</button><button data-action="save" id="save-button">保存</button></details>
+    </div>
+    <div class="selection-tools" id="selection-tools" role="toolbar" aria-label="选中节点操作" hidden>
+      <span id="selection-count" class="sr-only"></span>
+      <div id="node-action-tools"><button data-action="info" data-selection="info">信息</button><button data-action="copy" data-selection="copy">复制</button><button data-action="save-asset" data-selection="asset" aria-label="加入我的资产">存资产</button>
+      <button data-action="text-image" data-selection="image" aria-label="用文本生图">生图</button><button data-action="smaller-font" data-selection="smaller">缩小</button><button data-action="larger-font" data-selection="larger">放大</button>
+      <button data-action="edit" data-selection="edit">编辑</button><button data-action="configure-node" data-selection="configure">生成配置</button><button data-action="upload-node" data-selection="upload">上传</button><button data-action="ungroup" data-selection="ungroup" aria-label="取消组合">解组</button>
+      <button data-action="group" data-selection="group" aria-label="组合选中节点">组合</button><button data-action="remove" data-selection="remove" class="danger">删除</button></div>
+      <select id="node-font-size" aria-label="文本字号" data-selection="font"><option value="12">12px</option><option value="13">13px</option><option value="14">14px</option><option value="16">16px</option><option value="18">18px</option><option value="20">20px</option><option value="24">24px</option><option value="28">28px</option><option value="32">32px</option><option value="40">40px</option><option value="48">48px</option><option value="64">64px</option></select>
+      <div id="arrangement-tools" hidden><button data-action="toggle-alignment" aria-label="对齐" aria-expanded="false">对齐</button><button data-action="arrange-selected" data-arrange="grid" aria-label="宫格排列">宫格排列</button><button data-action="arrange-selected" data-arrange="horizontal" aria-label="水平排列">水平排列</button><button data-action="arrange-selected" data-arrange="vertical" aria-label="垂直排列">垂直排列</button><button data-action="arrange-selected" data-arrange="uniform" aria-label="统一大小">统一大小</button><button data-action="selection-more" aria-label="更多选中节点操作" aria-expanded="false">⋯</button></div>
+      <button data-action="export-media" data-selection="export" aria-label="选中图片和视频另存为" title="图片和视频另存为">另存为</button><button id="selection-output" class="selection-output" aria-label="从已选节点拖出连线" title="从已选节点拖出连线"></button>
+    </div>
+    <div id="alignment-options" class="selection-alignment" role="toolbar" aria-label="对齐方式" hidden><button data-action="align-selected" data-align="left" aria-label="左对齐">左齐</button><button data-action="align-selected" data-align="right" aria-label="右对齐">右齐</button><button data-action="align-selected" data-align="top" aria-label="顶部对齐">顶齐</button><button data-action="align-selected" data-align="bottom" aria-label="底部对齐">底齐</button><button data-action="align-selected" data-align="center" aria-label="水平居中">横中</button><button data-action="align-selected" data-align="middle" aria-label="垂直居中">纵中</button></div>
+    <section id="stage" class="board-stage" tabindex="0" aria-label="无限画布，拖动空白框选，按空格拖动平移，滚轮缩放">
+      <div id="world" class="board-world"><svg id="edges" class="board-edges" aria-hidden="true"></svg><div id="nodes"></div></div><div id="marquee" hidden></div>
+      <div id="board-empty" class="board-empty"><span>暂无节点</span><p>从下方工具栏添加文本、图片或视频。</p><button data-action="add-text">添加文本</button></div>
+      <div id="composer" class="prompt-composer" hidden><header><strong>组装提示词</strong><small>@ 引用已连接资产，发送前按当前连接重新编号</small><button data-action="close-composer" aria-label="关闭提示词编辑">×</button></header><span class="composer-reference-label">参考内容</span><div id="composer-references"></div><textarea id="composer-prompt" maxlength="10000" aria-label="生成提示词" placeholder="输入提示词，按 @ 引用连接的图片、文本或组"></textarea><div id="composer-generation"></div><div id="mention-list" aria-label="可引用内容" hidden></div><footer><span id="composer-summary"></span></footer></div>
+      <div id="connection-menu" class="connection-menu" hidden><span>引用已选节点生成</span><button data-action="connected-text">文本生成</button><button data-action="connected-image">图片生成</button><button data-action="connected-video">视频生成</button><button data-action="connected-config">配置节点</button><button data-action="cancel-connection">取消</button></div>
+      <svg id="minimap" class="board-minimap" viewBox="0 0 180 110" role="button" tabindex="0" aria-label="画布小地图，点击移动视图"></svg>
+    </section>
+    <div class="board-bottom">
+      <div class="creation-tools" role="toolbar" aria-label="画布工具栏">
+        <button data-action="select-mode" aria-pressed="true" aria-label="选择" title="选择"><svg aria-hidden="true"><use href="#i-cursor"/></svg></button>
+        <button data-action="undo" id="undo-button" aria-label="撤销" title="撤销 Ctrl+Z"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button data-action="redo" id="redo-button" aria-label="重做" title="重做 Ctrl+Shift+Z"><svg aria-hidden="true"><use href="#i-redo"/></svg></button><i aria-hidden="true"></i>
+        <button data-action="add-text" aria-label="文本" title="文本"><svg aria-hidden="true"><use href="#i-text"/></svg></button>
+        <button data-action="add-image" aria-label="图片" title="图片"><svg aria-hidden="true"><use href="#i-image"/></svg></button>
+        <button data-action="add-video" aria-label="视频" title="视频"><svg aria-hidden="true"><use href="#i-video"/></svg></button>
+        <button data-action="add-config" aria-label="生成配置" title="生成配置"><svg aria-hidden="true"><use href="#i-config"/></svg></button>
+        <button data-action="add-account" aria-label="账号" title="账号"><svg aria-hidden="true"><use href="#i-account"/></svg></button>
+        <button data-action="group" aria-label="组" title="组"><svg aria-hidden="true"><use href="#i-group"/></svg></button>
+        <button data-action="upload" aria-label="上传资产" title="上传资产"><svg aria-hidden="true"><use href="#i-upload"/></svg></button><i aria-hidden="true"></i>
+        <button data-action="remove" aria-label="删除选中" title="删除选中"><svg aria-hidden="true"><use href="#i-trash"/></svg></button><button data-action="clear" aria-label="清空画布" title="清空画布"><svg aria-hidden="true"><use href="#i-clear"/></svg></button><button data-action="shortcuts" aria-label="快捷键" title="快捷键"><svg aria-hidden="true"><use href="#i-shortcuts"/></svg></button><button data-action="appearance" aria-label="画布外观" title="画布外观"><svg aria-hidden="true"><use href="#i-appearance"/></svg></button>
+      </div>
+      <div class="zoom-tools" role="toolbar" aria-label="画布视图">
+        <label class="icon-button minimap-toggle" for="minimap-toggle" title="显示或隐藏小地图"><svg aria-hidden="true"><use href="#i-map"/></svg></label>
+        <button data-action="fit" aria-label="重置视图" title="重置视图"><svg aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <input id="zoom-slider" type="range" min="10" max="300" value="100" aria-label="精确调整缩放"><button data-action="zoom-out" aria-label="缩小" title="缩小"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button data-action="zoom-reset" id="zoom-label" title="恢复100%">100%</button>
+        <button data-action="zoom-in" aria-label="放大" title="放大"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
+    <footer class="board-status"><span id="status" role="status" aria-live="polite">正在读取画布…</span></footer>
+  </main>
+  <section id="library-page" class="library-page" hidden><nav><strong>无限画布</strong><button data-action="library" class="active">我的画布</button><button data-action="asset-library">我的资产</button><button data-action="settings">配置</button><button data-action="library-return">返回画布</button></nav><div class="library-content"><span id="library-kind">画布库</span><header><h1 id="library-title">无限画布</h1><button data-action="import-board">导入画布</button><button data-action="new-board">新建画布</button></header><div id="library-items"></div></div></section>
+  <dialog id="editor" aria-labelledby="dialog-title"></dialog>
+  <dialog id="media-picker" aria-labelledby="media-picker-title"><header class="dialog-head"><h2 id="media-picker-title">选择素材</h2><button type="button" data-media-close aria-label="关闭素材选择">×</button></header><div class="dialog-body"><p class="dialog-help">已有素材与下载目录中的图片、视频、音频</p><button type="button" data-media-import>导入本地素材</button><div data-media-list></div><p data-media-status role="status" aria-live="polite"></p></div></dialog>
+  <input type="file" id="file-input" accept="image/*,video/*,audio/*,.txt" multiple hidden><input type="file" id="board-input" accept=".json,application/json" hidden>
+</body>
+</html>

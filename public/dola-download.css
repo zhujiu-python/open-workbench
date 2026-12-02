@@ -1,0 +1,19 @@
+/* Hallmark · app component · preserve the reference video-card action and flow. */
+/* Hallmark · waive 24b · original webview-preload.js offset3073 declares 13px padding · the user explicitly requests original card geometry. */
+/* Hallmark · dismissed 29 · the reference action uses an 8px blur; faithful restoration is requested. */
+:root {
+ --owb-download-bg:rgba(12,18,28,.88); --owb-download-ink:#8ff0ce; --owb-download-line:rgba(255,255,255,.34);
+ --owb-download-hover:rgba(24,78,63,.94); --owb-download-focus:#8790f5;
+ --owb-download-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+[data-owb-dola-download-host] { position:relative!important; }
+.owb-dola-no-watermark-download {
+ position:absolute; z-index:2147483646; bottom:12px; right:12px; min-width:104px; height:34px; padding:0 13px;
+ border:1px solid var(--owb-download-line); border-radius:999px;
+ background:var(--owb-download-bg); color:var(--owb-download-ink);
+ font:600 13px/32px "Microsoft YaHei UI",sans-serif; cursor:pointer;
+ backdrop-filter:blur(8px); box-shadow:var(--owb-download-shadow);
+}
+.owb-dola-no-watermark-download:hover { background:var(--owb-download-hover); }
+.owb-dola-no-watermark-download:focus-visible { outline:2px solid var(--owb-download-focus); outline-offset:2px; }
+.owb-dola-no-watermark-download:disabled { opacity:.78; color:var(--owb-download-ink); background:var(--owb-download-bg); cursor:wait; }

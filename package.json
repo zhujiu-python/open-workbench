@@ -1,0 +1,36 @@
+{
+  "name": "open-creation-workbench",
+  "version": "0.3.2",
+  "description": "A local-first, open source AI creation workbench with isolated desktop sessions.",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "main": "electron/main.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev:server": "node server/index.mjs",
+    "desktop": "electron .",
+    "setup:desktop": "node node_modules/electron/install.js",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:desktop": "node scripts/desktop-smoke.mjs",
+    "test:desktop-ui": "node scripts/desktop-ui-smoke.mjs",
+    "package:win": "node scripts/package.mjs",
+    "package:source": "node scripts/archive-source.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "@electron/packager": "20.3.1"
+  },
+  "repository": {
+    "url": "git+https://github.com/zhujiu-python/open-workbench.git",
+    "type": "git"
+  },
+  "homepage": "https://github.com/zhujiu-python/open-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/zhujiu-python/open-workbench/issues"
+  }
+}

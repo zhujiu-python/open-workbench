@@ -1,0 +1,77 @@
+/* Hallmark · shape: component · theme: locked original desktop · genre: modern-minimal · states: loading empty error full · v2.0.0 */
+/* Hallmark · pre-emit critique: preserve the observed 840px directory modal and three original file actions. */
+/* User specification overrides: original DOWNLOAD CENTER label and size/date middle dot retained per design.md. */
+/* Hallmark · waive 24b · observed original modal dimensions recorded in design.md · preserve the download library toolbar and file-row spacing for the required original desktop reconstruction */
+/* Hallmark · answered F3 · this compact library heading is a single fixed Chinese phrase, never a display paragraph */
+/* Hallmark · answered F24 · observed original library modal uses both a defined border and a broad shadow */
+/* Hallmark · finish-review: in-thread; desktop and narrow component screenshots reviewed; no additional open layout finding. */
+:root {
+  --library-paper: var(--color-paper, #090d15);
+  --library-surface: var(--color-paper-2, #0f1520);
+  --library-control: var(--color-paper-3, #141b28);
+  --library-ink: var(--color-ink, #f5f7fb);
+  --library-secondary: var(--color-ink-2, #bdc5d2);
+  --library-muted: var(--color-muted, #8993a4);
+  --library-rule: var(--color-rule, #252d3b);
+  --library-accent: var(--color-accent, #ff6a3d);
+  --library-accent-ink: var(--color-accent-ink, #201008);
+  --library-focus: var(--color-focus, #ff966d);
+  --library-error: var(--color-error, #ff7180);
+  --library-accent-soft: var(--color-accent-soft, rgba(255,106,61,.1));
+  --library-overlay: rgba(2,5,10,.72);
+  --library-shadow: rgba(0,0,0,.4);
+  --library-clear: transparent;
+  --library-font: var(--font-body, 'Segoe UI'), 'Microsoft YaHei UI', sans-serif;
+  --library-width: 840px;
+}
+.owb-library-dialog { box-sizing:border-box; width:min(var(--library-width),calc(100% - 50px)); max-width:calc(100% - 32px); max-height:90vh; padding:0; border:1px solid var(--library-rule); border-radius:14px; color:var(--library-ink); background:var(--library-surface); font:11px/1.5 var(--library-font); box-shadow:0 24px 90px var(--library-shadow); }
+.owb-library-dialog[open] { display:flex; flex-direction:column; }
+.owb-library-dialog::backdrop { background:var(--library-overlay); backdrop-filter:blur(5px); }
+.owb-library-dialog * { box-sizing:border-box; }
+.owb-library-dialog button,.owb-library-dialog input { font-family:var(--library-font); }
+.owb-library-dialog button { cursor:pointer; border:1px solid var(--library-rule); border-radius:7px; color:var(--library-secondary); background:var(--library-control); padding:7px 11px; min-height:32px; font-size:11px; }
+.owb-library-dialog button:hover { background:var(--library-rule); color:var(--library-ink); }
+.owb-library-dialog button:active { transform:translateY(1px); }
+.owb-library-dialog button:disabled,.owb-library-dialog input:disabled { cursor:not-allowed; background:var(--library-paper); color:var(--library-muted); opacity:.55; transform:none; }
+.owb-library-dialog button:focus-visible,.owb-library-dialog input:focus-visible { outline:2px solid var(--library-focus); outline-offset:2px; }
+.owb-library-title { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; padding:20px 18px 16px; border-bottom:1px solid var(--library-rule); }
+.owb-library-title>div { min-width:0; }
+.owb-library-eyebrow { display:block; font-size:8px; letter-spacing:1.8px; font-weight:700; color:var(--library-muted); }
+.owb-library-title h2 { font-size:17px; font-weight:700; margin:3px 0 4px; min-width:0; overflow-wrap:break-word; }
+.owb-library-title p { font-size:9px; color:var(--library-muted); overflow-wrap:anywhere; margin:0; }
+.owb-library-title [data-library-close] { flex:0 0 auto; min-height:24px; padding:0 5px; border:0; background:var(--library-clear); color:var(--library-muted); font-size:20px; }
+.owb-library-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; padding:12px 16px; border-bottom:1px solid var(--library-rule); }
+.owb-library-search { display:flex; align-items:center; gap:8px; min-width:0; padding-left:10px; background:var(--library-paper); border:1px solid var(--library-rule); border-radius:7px; }
+.owb-library-search svg { width:14px; height:14px; flex:0 0 auto; fill:none; stroke:var(--library-muted); stroke-width:1.5; }
+.owb-library-search input { width:100%; min-width:0; min-height:32px; padding:7px 8px 7px 0; border:0; background:var(--library-clear); color:var(--library-ink); font-size:11px; border-radius:7px; }
+.owb-library-search input::placeholder { color:var(--library-muted); opacity:1; }
+.owb-library-list { flex:1 1 auto; min-height:300px; max-height:52vh; overflow:auto; margin:0; padding:8px 16px; list-style:none; }
+.owb-library-list::-webkit-scrollbar { width:5px; }
+.owb-library-list::-webkit-scrollbar-thumb { background:var(--library-rule); border-radius:10px; }
+.owb-library-empty { min-height:284px; display:grid; place-items:center; color:var(--library-muted); text-align:center; }
+.owb-library-item { display:grid; grid-template-columns:35px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:51px; padding:6px 7px; border-bottom:1px solid var(--library-rule); }
+.owb-library-icon { display:grid; place-items:center; width:33px; height:33px; border-radius:7px; background:var(--library-accent-soft); color:var(--library-accent); font-size:8px; font-weight:700; }
+.owb-library-info { min-width:0; }
+.owb-library-info strong { display:block; font-size:10px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.owb-library-info>span { display:block; font-size:8px; margin-top:4px; color:var(--library-muted); }
+.owb-library-actions { display:flex; gap:4px; }
+.owb-library-actions button { border:0; border-radius:5px; min-height:27px; padding:5px 7px; background:var(--library-clear); color:var(--library-muted); font-size:9px; }
+.owb-library-actions .owb-library-delete:hover { color:var(--library-error); }
+.owb-library-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 16px; border-top:1px solid var(--library-rule); color:var(--library-muted); font-size:9px; }
+.owb-library-footer .owb-library-primary { border-color:var(--library-accent); background:var(--library-accent); color:var(--library-accent-ink); }
+.owb-library-footer .owb-library-primary:hover { background:var(--library-focus); }
+.owb-library-error { margin:0; padding:10px 16px; color:var(--library-error); background:var(--library-paper); overflow-wrap:anywhere; }
+.owb-library-error[hidden] { display:none; }
+@media(max-width:560px) {
+  .owb-library-dialog { width:calc(100% - 24px); max-width:calc(100% - 24px); max-height:94vh; }
+  .owb-library-title { padding:16px; }
+  .owb-library-toolbar { grid-template-columns:minmax(0,1fr) auto; }
+  .owb-library-search { grid-column:1/-1; }
+  .owb-library-toolbar button { min-height:38px; }
+  .owb-library-item { grid-template-columns:35px minmax(0,1fr); gap:8px; }
+  .owb-library-actions { grid-column:2; justify-content:flex-end; }
+  .owb-library-actions button { min-height:32px; font-size:11px; }
+  .owb-library-info strong { font-size:12px; }
+  .owb-library-info>span { font-size:10px; }
+}
+@media(prefers-reduced-motion:reduce) { .owb-library-dialog button { transition:none; } }

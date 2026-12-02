@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <meta name="description" content="本地优先的开源创作工作台：独立账号会话、项目分镜、画布、提示词、模型任务和素材归档。">
+  <title>开源创作工作台</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到工作区</a>
+  <header class="app-header">
+    <div class="header-top">
+      <a href="#/projects" class="brand" aria-label="开源创作工作台首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 7h8v8H6zm12 0h8v8h-8zM6 19h8v8H6zm12 0h8v8h-8z"/></svg><span>开源创作工作台</span><span class="version">v0.1</span></a>
+      <div class="header-status"><span id="connection">正在连接本地服务</span><button class="btn quiet small" data-action="backup" title="导出不含密钥的备份">导出备份</button></div>
+    </div>
+    <nav aria-label="工作台导航" id="navigation"></nav>
+  </header>
+  <main id="main" tabindex="-1"><div class="loading" role="status">正在读取工作台…</div></main>
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  <dialog id="editor" aria-labelledby="dialog-title"></dialog>
+  <input type="file" id="backup-file" accept="application/json,.json" hidden>
+  <input type="file" id="asset-file" hidden>
+  <noscript>工作台需要启用 JavaScript。所有数据保存在本机服务中。</noscript>
+</body>
+</html>

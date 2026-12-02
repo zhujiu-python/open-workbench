@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {mkdtemp,realpath,readFile,writeFile,access,rm,mkdir,symlink} from 'node:fs/promises';
+import {createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
+import path from 'node:path';
+import os from 'node:os';
+import {createSessionCookiePersistence} from '../electron/session-cookie-persistence.mjs';
+
+const identity=c=>JSON.stringify([c.name,c.domain.replace(/^\./,''),c.path]);
+const cookie=(value='synthetic-secret',extra={})=>({name:'sessionid',value,domain:'localhost',path:'/',secure:false,httpOnly:true,hostOnly:true,session:true,sameSite:'lax',...extra});
+function cipher(){const key=randomBytes(32);return{seal:async plain=>{const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key,iv);return Buffer.concat([iv,c.update(plain,'utf8'),c.final(),c.getAuthTag()]);},unseal:async bytes=>{const c=createDecipheriv('aes-256-gcm',key,bytes.subarray(0,12));c.setAuthTag(bytes.subarray(-16));return Buffer.concat([c.update(bytes.subarray(12,-16)),c.final()]).toString('utf8');}};}
+async function directory(t){const dir=await realpath(await mkdtemp(path.join(os.tmpdir(),'owb-session-cookie-test-')));t.after(()=>rm(dir,{recursive:true,force:true}));return dir;}
+function native(dir,id,initial=[]){const emitter=new EventEmitter(),values=new Map(initial.map(c=>[identity(c),structuredClone(c)])),sets=[];const cookies=Object.assign(emitter,{get:async filter=>[...values.values()].filter(c=>!filter.name||c.name===filter.name).map(c=>structuredClone(c)),set:async details=>{sets.push(structuredClone(details));const url=new URL(details.url),entry={name:details.name,value:details.value,domain:details.domain??url.hostname,path:details.path??'/',secure:details.secure??false,httpOnly:details.httpOnly??false,hostOnly:!details.domain,session:!Object.hasOwn(details,'expirationDate'),sameSite:details.sameSite??'unspecified',...(Object.hasOwn(details,'expirationDate')?{expirationDate:details.expirationDate}:{})};values.set(identity(entry),entry);emitter.emit('changed',{},entry,'explicit',false);},remove:async key=>{const old=values.get(key);values.delete(key);if(old)emitter.emit('changed',{},old,'explicit',true);}});return{cookies,sets,values,getStoragePath:()=>path.join(dir,'Partitions','owb-account-'+id)};}
+const file=(dir,id)=>path.join(dir,'session-cookies',id+'.json');
+const gate=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};};
+
+test('Session-cookie ownership canonicalizes an absent partition under an aliased data root but rejects redirected partitions',async t=>{
+  const dir=await directory(t),root=path.join(dir,'root'),alias=path.join(dir,'alias'),outside=path.join(dir,'outside');await mkdir(root);await mkdir(outside);await symlink(root,alias,process.platform==='win32'?'junction':'dir');
+  const crypto=cipher(),ledger=await createSessionCookiePersistence({dataDir:alias,...crypto});
+  assert.deepEqual(await ledger.ensureAccount({id:'empty'},native(alias,'empty')),{restored:0,attached:true});await ledger.close();
+  await symlink(outside,path.join(root,'Partitions'),process.platform==='win32'?'junction':'dir');
+  const redirected=await createSessionCookiePersistence({dataDir:alias,...crypto});await assert.rejects(redirected.ensureAccount({id:'other'},native(alias,'other')),error=>error.code==='SESSION_COOKIE_SCOPE');await redirected.close();
+});
+
+test('Session-cookie ledger encrypts only session cookies, preserves attributes and gives native cookies priority',async t=>{
+  const dir=await directory(t),crypto=cipher(),a=native(dir,'a',[cookie(),cookie('persistent-control',{name:'persistent',session:false,expirationDate:2000000000})]),ledger=await createSessionCookiePersistence({dataDir:dir,...crypto});
+  await ledger.ensureAccount({id:'a'},a);await ledger.flushAccount('a');await ledger.close();const bytes=await readFile(file(dir,'a'),'utf8'),envelope=JSON.parse(bytes);assert.deepEqual(Object.keys(envelope).sort(),['savedAt','sealed','version']);assert.ok(!bytes.includes('synthetic-secret'));assert.ok(!bytes.includes('sessionid'));const payload=JSON.parse(await crypto.unseal(Buffer.from(envelope.sealed,'base64')));assert.deepEqual(payload.cookies,[cookie()]);
+  const restored=native(dir,'a'),next=await createSessionCookiePersistence({dataDir:dir,...crypto});assert.deepEqual(await next.ensureAccount({id:'a'},restored),{restored:1,attached:true});assert.equal(restored.sets.length,1);assert.ok(!Object.hasOwn(restored.sets[0],'expirationDate'));assert.deepEqual([...restored.values.values()],[cookie()]);await next.close();
+  const existing=cookie('new-native',{session:false,expirationDate:2000000001}),winner=native(dir,'a',[existing]),priority=await createSessionCookiePersistence({dataDir:dir,...crypto});assert.equal((await priority.ensureAccount({id:'a'},winner)).restored,0);assert.equal(winner.sets.length,0);assert.deepEqual([...winner.values.values()],[existing]);await priority.close();
+});
+
+test('Session-cookie logout updates the ledger; keep preserves it and clear cannot be recreated by a queued write',async t=>{
+  const dir=await directory(t),crypto=cipher(),a=native(dir,'a',[cookie('A')]),b=native(dir,'b',[cookie('B')]),ledger=await createSessionCookiePersistence({dataDir:dir,...crypto});await ledger.ensureAccount({id:'a'},a);await ledger.ensureAccount({id:'b'},b);
+  await a.cookies.remove(identity(cookie()));await ledger.flushAccount('a');await ledger.forgetAccount('b',{clearData:false});assert.equal(b.cookies.listenerCount('changed'),0);await access(file(dir,'b'));await ledger.close();
+  const next=await createSessionCookiePersistence({dataDir:dir,...crypto}),empty=native(dir,'a'),kept=native(dir,'b');assert.equal((await next.ensureAccount({id:'a'},empty)).restored,0);assert.equal((await next.ensureAccount({id:'b'},kept)).restored,1);assert.equal([...kept.values.values()][0].value,'B');await kept.cookies.set({url:'http://localhost/',name:'sessionid',value:'B-updated',httpOnly:true,sameSite:'lax'});await next.forgetAccount('b',{clearData:true});await next.close();await assert.rejects(access(file(dir,'b')),error=>error.code==='ENOENT');
+  const restart=await createSessionCookiePersistence({dataDir:dir,...crypto});assert.equal((await restart.ensureAccount({id:'b'},native(dir,'b'))).restored,0);await restart.close();
+});
+
+test('Session-cookie restore prevalidates the entire file and reports only static codes for corruption or decryption failure',async t=>{
+  const dir=await directory(t),crypto=cipher(),errors=[],a=native(dir,'a',[cookie()]),initial=await createSessionCookiePersistence({dataDir:dir,...crypto});await initial.ensureAccount({id:'a'},a);await initial.close();const original=await readFile(file(dir,'a'),'utf8');
+  const denied=await createSessionCookiePersistence({dataDir:dir,...crypto,unseal:async()=>{throw new Error('sensitive ciphertext diagnostic');},onError:value=>errors.push(value)}),blank=native(dir,'a');await assert.rejects(denied.ensureAccount({id:'a'},blank),error=>error.code==='SESSION_COOKIE_DECRYPT');assert.equal(blank.sets.length,0);assert.equal(await readFile(file(dir,'a'),'utf8'),original);assert.deepEqual(errors,[{code:'SESSION_COOKIE_DECRYPT'}]);await denied.close();
+  const cases=[[cookie(),cookie('invalid',{name:'second',session:false,expirationDate:100})],[cookie(),cookie()],[cookie('bad\nvalue')],[cookie('invalid',{sameSite:'no_restriction'})],[cookie('invalid',{name:'__Host-id'})]];
+  for(const cookies of cases){await writeFile(file(dir,'a'),JSON.stringify({version:1,savedAt:new Date().toISOString(),sealed:(await crypto.seal(JSON.stringify({version:1,accountId:'a',cookies}))).toString('base64')}));const testLedger=await createSessionCookiePersistence({dataDir:dir,...crypto}),ses=native(dir,'a');await assert.rejects(testLedger.ensureAccount({id:'a'},ses),error=>error.code==='SESSION_COOKIE_DATA');assert.equal(ses.sets.length,0);await testLedger.close();}
+  await writeFile(file(dir,'a'),'{');const invalid=await createSessionCookiePersistence({dataDir:dir,...crypto});await assert.rejects(invalid.ensureAccount({id:'a'},native(dir,'a')),error=>error.code==='SESSION_COOKIE_FILE');await invalid.close();
+});
+
+test('Session-cookie ledger rejects default, other-account and unsafe paths and keeps two account jars isolated',async t=>{
+  const dir=await directory(t),crypto=cipher(),ledger=await createSessionCookiePersistence({dataDir:dir,...crypto});assert.throws(()=>ledger.ensureAccount({id:'../outside'},native(dir,'a')),/标识/);await assert.rejects(ledger.ensureAccount({id:'a'},{...native(dir,'a'),getStoragePath:()=>dir}),error=>error.code==='SESSION_COOKIE_SCOPE');await assert.rejects(ledger.ensureAccount({id:'a'},{...native(dir,'a'),getStoragePath:()=>null}),error=>error.code==='SESSION_COOKIE_SCOPE');
+  const a=native(dir,'a',[cookie('A')]),b=native(dir,'b',[cookie('B')]);await ledger.ensureAccount({id:'a'},a);await assert.rejects(ledger.ensureAccount({id:'b'},a),error=>error.code==='SESSION_COOKIE_SCOPE');await ledger.ensureAccount({id:'b'},b);await ledger.close();const next=await createSessionCookiePersistence({dataDir:dir,...crypto}),ra=native(dir,'a'),rb=native(dir,'b');await next.ensureAccount({id:'a'},ra);await next.ensureAccount({id:'b'},rb);assert.equal([...ra.values.values()][0].value,'A');assert.equal([...rb.values.values()][0].value,'B');await next.close();
+});
+
+test('Session-cookie close awaits encryption and persists a logout arriving during a previous write',async t=>{
+  const dir=await directory(t),crypto=cipher(),entered=gate(),release=gate();let delayed=false;const seal=async plain=>{if(delayed){delayed=false;entered.resolve();await release.promise;}return crypto.seal(plain);};const a=native(dir,'a'),ledger=await createSessionCookiePersistence({dataDir:dir,...crypto,seal});await ledger.ensureAccount({id:'a'},a);await a.cookies.set({url:'http://localhost/',name:'sessionid',value:'race-secret',httpOnly:true,sameSite:'lax'});delayed=true;const writing=ledger.flushAccount('a');await entered.promise;await a.cookies.remove(identity(cookie()));let closed=false;const closing=ledger.close().then(()=>{closed=true;});await new Promise(resolve=>setTimeout(resolve,15));assert.equal(closed,false);release.resolve();await writing;await closing;const payload=JSON.parse(await crypto.unseal(Buffer.from(JSON.parse(await readFile(file(dir,'a'),'utf8')).sealed,'base64')));assert.deepEqual(payload.cookies,[]);await assert.rejects(ledger.ensureAccount({id:'a'},a),error=>error.code==='SESSION_COOKIE_CLOSED');
+});
+
+test('Session-cookie cleanup waits for pending encryption before deleting and an unattached empty jar writes no file',async t=>{
+  const dir=await directory(t),crypto=cipher(),entered=gate(),release=gate();let delayed=false;const ledger=await createSessionCookiePersistence({dataDir:dir,...crypto,seal:async plain=>{if(delayed){delayed=false;entered.resolve();await release.promise;}return crypto.seal(plain);}}),a=native(dir,'a');await ledger.ensureAccount({id:'a'},a);await assert.rejects(access(file(dir,'a')),error=>error.code==='ENOENT');await a.cookies.set({url:'http://localhost/',name:'sessionid',value:'clear-race',httpOnly:true,sameSite:'lax'});delayed=true;const writing=ledger.flushAccount('a');await entered.promise;const forgotten=ledger.forgetAccount('a',{clearData:true});release.resolve();await writing;await forgotten;await ledger.close();assert.equal(a.cookies.listenerCount('changed'),0);await assert.rejects(access(file(dir,'a')),error=>error.code==='ENOENT');
+});
+
+test('Session-cookie encryption failure cannot become cached success and shutdown reports unsaved data',async t=>{
+  const dir=await directory(t),crypto=cipher(),errors=[];let denied=true;const ledger=await createSessionCookiePersistence({dataDir:dir,...crypto,seal:async plain=>{if(denied)throw new Error('private crypto error');return crypto.seal(plain);},onError:value=>errors.push(value)}),a=native(dir,'a',[cookie()]);await assert.rejects(ledger.ensureAccount({id:'a'},a),error=>error.code==='SESSION_COOKIE_ENCRYPT');assert.equal(a.cookies.listenerCount('changed'),0);await assert.rejects(ledger.ensureAccount({id:'a'},a),error=>error.code==='SESSION_COOKIE_ENCRYPT');await assert.rejects(access(file(dir,'a')),error=>error.code==='ENOENT');denied=false;await ledger.ensureAccount({id:'a'},a);await access(file(dir,'a'));denied=true;await a.cookies.set({url:'http://localhost/',name:'sessionid',value:'changed-unsaved',httpOnly:true,sameSite:'lax'});await assert.rejects(ledger.close(),AggregateError);assert.ok(errors.every(value=>Object.keys(value).join()==='code'&&value.code==='SESSION_COOKIE_ENCRYPT'));
+});

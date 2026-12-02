@@ -1,0 +1,50 @@
+{
+  "format": "doubao-manager-backup",
+  "version": 3,
+  "exportedAt": "2026-01-01T00:00:00.000Z",
+  "warning": "Synthetic interoperability fixture. Contains no real login or browser identity.",
+  "accounts": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "platform": "custom",
+      "name": "Synthetic Local Fixture",
+      "url": "http://127.0.0.1:4318/",
+      "group": "Synthetic",
+      "remark": "Manually authored test record. No original user data.",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "sessions": {
+    "00000000-0000-4000-8000-000000000001": {
+      "cookies": [
+        {
+          "name": "synthetic_cookie",
+          "value": "synthetic-only-no-login",
+          "domain": "127.0.0.1",
+          "hostOnly": true,
+          "path": "/",
+          "secure": false,
+          "httpOnly": true,
+          "session": false,
+          "expirationDate": 2000000000,
+          "sameSite": "lax"
+        }
+      ],
+      "localStorage": [
+        {
+          "origin": "http://127.0.0.1:4318",
+          "items": {
+            "synthetic_draft": "manually-authored-local-fixture"
+          }
+        }
+      ]
+    }
+  },
+  "fingerprints": {
+    "00000000-0000-4000-8000-000000000001": {
+      "version": 1,
+      "seed": "0000000000000000000000000000000000000000000000000000000000000000",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  }
+}
