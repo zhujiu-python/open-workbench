@@ -52,6 +52,9 @@ win-unpacked*/
 !/docs/assets/
 /docs/assets/*
 !/docs/assets/qq-group.jpg
+!/docs/assets/project-overview.png
+!/docs/assets/account-workspace.png
+!/docs/assets/infinite-canvas.png
 !/docs/USER_GUIDE.md
 !/docs/GETTING_STARTED.md
 !/docs/PROJECT_GUIDE.md

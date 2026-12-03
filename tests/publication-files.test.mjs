@@ -17,14 +17,18 @@ async function fixture(t) {
 
 test('public source excludes local research and credentials while preserving executable tests, notices and authorized community image', async t => {
   const { root, parent, file } = await fixture(t);
-  for (const relative of ['docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', 'docs/assets/qq-group.jpg', 'docs/sources/private-offsets.md', 'docs/original-main-events.json', 'docs/other-observation.md', 'docs/assets/private-reference.png', 'public/.hallmark/shots/private.png', 'electron/.env.local', 'server/cookies.json', 'server/private.key', 'tests/test-results/private.json']) await file(relative);
+  const reviewedImages = ['account-workspace.png', 'infinite-canvas.png', 'project-overview.png', 'qq-group.jpg'];
+  for (const relative of ['docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', ...reviewedImages.map(name => 'docs/assets/' + name), 'docs/sources/private-offsets.md', 'docs/original-main-events.json', 'docs/other-observation.md', 'docs/assets/private-reference.png', 'public/.hallmark/shots/private.png', 'electron/.env.local', 'server/cookies.json', 'server/private.key', 'tests/test-results/private.json']) await file(relative);
   const files = await collectPublicationFiles(root);
-  for (const relative of ['tests/fixtures/sample.html', 'docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', 'docs/assets/qq-group.jpg']) assert.ok(files.includes(relative), relative);
+  for (const relative of ['tests/fixtures/sample.html', 'docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', ...reviewedImages.map(name => 'docs/assets/' + name)]) assert.ok(files.includes(relative), relative);
+  const applicationFiles = await collectPublicationFiles(root, { kind: 'application' });
+  for (const name of reviewedImages) assert.ok(applicationFiles.includes('docs/assets/' + name), name);
+  assert.ok(!applicationFiles.includes('docs/assets/private-reference.png'));
   for (const relative of ['docs/sources/private-offsets.md', 'docs/original-main-events.json', 'docs/other-observation.md', 'docs/assets/private-reference.png', 'public/.hallmark/shots/private.png', 'electron/.env.local', 'server/cookies.json', 'server/private.key', 'tests/test-results/private.json']) assert.ok(!files.includes(relative), relative);
   const destination = path.join(parent, 'publication');
   assert.deepEqual(await copyPublicationFiles(root, destination), files);
   assert.equal(await readFile(path.join(destination, 'tests/fixtures/sample.html'), 'utf8'), 'synthetic-only');
-  assert.deepEqual(await readdir(path.join(destination, 'docs/assets')), ['qq-group.jpg']);
+  assert.deepEqual((await readdir(path.join(destination, 'docs/assets'))).sort(), reviewedImages);
 });
 
 test('clean checkout can build the application whitelist without private research or optional user documentation', async t => {

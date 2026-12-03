@@ -4,6 +4,8 @@
 
 [下载 Windows 版](https://github.com/zhujiu-python/open-workbench/releases) · [使用教程](docs/USER_GUIDE.md) · [版本说明](docs/RELEASE_NOTES.md) · [反馈问题](https://github.com/zhujiu-python/open-workbench/issues)
 
+![Open Workbench 开源 AI 桌面工作台：参考图片和提示词输入豆包视频生成，结果回传画布；支持多账号隔离、无限画布与网页自动操作](docs/assets/project-overview.png)
+
 当前版本：**v0.3.2 预览版**。项目独立实现桌面管理、画布和网页驱动，不需要参考应用的卡密、授权文件或专有插件。源码开放，用户数据保存在本机。
 
 ## 可以做什么
@@ -20,6 +22,18 @@
 账号管理器提供豆包、即梦、千问、Kimi、Dola、Lovart、OiiOii 和自定义网站入口。**提供网页入口不等于已实现该平台的自动生成。** 当前视频驱动面向豆包与 Dola；其他平台可作为独立会话使用。
 
 v0.3.2 已实际跑通一条豆包 **Seedance 2.0 Fast、15 秒、16:9、图片参考** 的视频流程：自动操作网页 → 平台生成完成 → 同账号下载 → 本地入库 → 回填原视频节点 → 实际播放。该次结果为 1280×720、15.05 秒 MP4。过程及验证范围见 [版本说明](docs/RELEASE_NOTES.md)。
+
+## 界面预览
+
+**多账号工作区**：按平台和用途管理账号，独立保留每个账号的登录会话。
+
+![多账号工作区界面，展示豆包、即梦、Kimi和千问的未登录示例账号](docs/assets/account-workspace.png)
+
+**无限画布**：把参考图片、镜头提示词和账号连接到视频生成节点。
+
+![无限画布界面，原创日落沙丘参考图、中文提示词和示例账号连接到待生成的视频节点](docs/assets/infinite-canvas.png)
+
+以上为真实项目界面截图，使用示例账号和原创示例素材展示；视频节点处于待生成状态。
 
 ## 下载与启动
 

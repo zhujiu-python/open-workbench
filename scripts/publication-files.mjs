@@ -46,7 +46,9 @@ export async function collectPublicationFiles(root, { kind = 'source' } = {}) {
   }
   for (const filename of publicDocuments) await add(path.join('docs', filename), true);
   await walk(path.join('docs', 'licenses'), { optional: true, licensesOnly: true });
-  await add(path.join('docs', 'assets', 'qq-group.jpg'), true);
+  for (const filename of ['qq-group.jpg', 'project-overview.png', 'account-workspace.png', 'infinite-canvas.png']) {
+    await add(path.join('docs', 'assets', filename), true);
+  }
   return files.sort();
 }
 
