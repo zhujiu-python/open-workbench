@@ -17,11 +17,14 @@ async function fixture(t) {
 
 test('public source excludes local research and credentials while preserving executable tests, notices and authorized community image', async t => {
   const { root, parent, file } = await fixture(t);
-  const reviewedImages = ['account-workspace.png', 'infinite-canvas.png', 'project-overview.png', 'qq-group.jpg'];
+  const reviewedImages = ['account-workspace.png', 'infinite-canvas.png', 'project-overview-bilingual.png', 'project-overview.png', 'qq-group.jpg'];
+  await file('README.en.md', '# English project guide');
   for (const relative of ['docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', ...reviewedImages.map(name => 'docs/assets/' + name), 'docs/sources/private-offsets.md', 'docs/original-main-events.json', 'docs/other-observation.md', 'docs/assets/private-reference.png', 'public/.hallmark/shots/private.png', 'electron/.env.local', 'server/cookies.json', 'server/private.key', 'tests/test-results/private.json']) await file(relative);
   const files = await collectPublicationFiles(root);
   for (const relative of ['tests/fixtures/sample.html', 'docs/USER_GUIDE.md', 'docs/licenses/upstream-MIT.txt', ...reviewedImages.map(name => 'docs/assets/' + name)]) assert.ok(files.includes(relative), relative);
   const applicationFiles = await collectPublicationFiles(root, { kind: 'application' });
+  assert.ok(files.includes('README.en.md'));
+  assert.ok(applicationFiles.includes('README.en.md'));
   for (const name of reviewedImages) assert.ok(applicationFiles.includes('docs/assets/' + name), name);
   assert.ok(!applicationFiles.includes('docs/assets/private-reference.png'));
   for (const relative of ['docs/sources/private-offsets.md', 'docs/original-main-events.json', 'docs/other-observation.md', 'docs/assets/private-reference.png', 'public/.hallmark/shots/private.png', 'electron/.env.local', 'server/cookies.json', 'server/private.key', 'tests/test-results/private.json']) assert.ok(!files.includes(relative), relative);

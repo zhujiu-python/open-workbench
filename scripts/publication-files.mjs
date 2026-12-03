@@ -39,6 +39,7 @@ export async function collectPublicationFiles(root, { kind = 'source' } = {}) {
   }
   for (const directory of ['electron', 'server', 'public']) await walk(directory);
   for (const filename of ['package.json', 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md']) await add(filename);
+  await add('README.en.md', true);
   if (kind === 'source') {
     for (const directory of ['scripts', 'tests']) await walk(directory);
     for (const filename of ['package-lock.json', '.gitignore', '启动桌面版.cmd']) await add(filename);
@@ -46,7 +47,7 @@ export async function collectPublicationFiles(root, { kind = 'source' } = {}) {
   }
   for (const filename of publicDocuments) await add(path.join('docs', filename), true);
   await walk(path.join('docs', 'licenses'), { optional: true, licensesOnly: true });
-  for (const filename of ['qq-group.jpg', 'project-overview.png', 'account-workspace.png', 'infinite-canvas.png']) {
+  for (const filename of ['qq-group.jpg', 'project-overview.png', 'project-overview-bilingual.png', 'account-workspace.png', 'infinite-canvas.png']) {
     await add(path.join('docs', 'assets', filename), true);
   }
   return files.sort();

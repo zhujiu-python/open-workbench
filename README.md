@@ -1,10 +1,14 @@
 # Open Workbench · 开源 AI 桌面工作台
 
+**简体中文** | [English](README.en.md)
+
 把账号、参考素材、提示词和生成结果放在同一个 Windows 工作台里。通过无限画布连接素材，调用已登录的网页账号生成视频，并把结果保存到本机、回传到画布。
+
+An open-source Windows AI creation workbench with isolated accounts, an infinite canvas, browser-driven video generation and results saved back to your canvas. [Read the full English guide](README.en.md).
 
 [下载 Windows 版](https://github.com/zhujiu-python/open-workbench/releases) · [使用教程](docs/USER_GUIDE.md) · [版本说明](docs/RELEASE_NOTES.md) · [反馈问题](https://github.com/zhujiu-python/open-workbench/issues)
 
-![Open Workbench 开源 AI 桌面工作台：参考图片和提示词输入豆包视频生成，结果回传画布；支持多账号隔离、无限画布与网页自动操作](docs/assets/project-overview.png)
+![Open Workbench 开源 AI 桌面工作台 / Open-source AI Desktop Workbench: reference image and prompt → Doubao video generation → back to canvas](docs/assets/project-overview-bilingual.png)
 
 当前版本：**v0.3.2 预览版**。项目独立实现桌面管理、画布和网页驱动，不需要参考应用的卡密、授权文件或专有插件。源码开放，用户数据保存在本机。
 
